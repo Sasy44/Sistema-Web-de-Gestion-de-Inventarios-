@@ -1,0 +1,75 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<div class="encabezado-seccion">
+  <h2>Proveedores</h2>
+  <a href="/proveedores/nuevo" class="btn-rose">+ Nuevo proveedor</a>
+</div>
+
+<div class="tarjeta mb-3">
+  <form method="get" action="/proveedores" class="form-grid">
+    <div class="campo">
+      <label>Buscar (NIT, razón social o contacto)</label>
+      <input type="text" name="busqueda" value="<%= filtros.busqueda %>" placeholder="Buscar...">
+    </div>
+    <div class="campo">
+      <label>Estado</label>
+      <select name="activo">
+        <option value="" <%= filtros.activo === '' ? 'selected' : '' %>>Todos</option>
+        <option value="1" <%= filtros.activo === '1' ? 'selected' : '' %>>Activos</option>
+        <option value="0" <%= filtros.activo === '0' ? 'selected' : '' %>>Inactivos</option>
+      </select>
+    </div>
+    <div class="campo" style="justify-content:flex-end;flex-direction:row;gap:8px;">
+      <button type="submit" class="btn-rose">Filtrar</button>
+      <a href="/proveedores" class="btn-neutro">Limpiar</a>
+    </div>
+  </form>
+</div>
+
+<div class="tarjeta">
+  <div class="tabla-scroll">
+    <table class="tabla">
+      <thead>
+        <tr><th>NIT</th><th>Razón social</th><th>Contacto</th><th>Teléfono</th><th>Estado</th><th>Acciones</th></tr>
+      </thead>
+      <tbody>
+        <% if (!proveedores.length) { %>
+          <tr><td colspan="6" style="text-align:center;color:#7A6A6E;">No hay proveedores registrados.</td></tr>
+        <% } %>
+        <% proveedores.forEach(p => { %>
+          <tr>
+            <td><%= p.nit %></td>
+            <td><%= p.razon_social %></td>
+            <td><%= p.contacto || '—' %></td>
+            <td><%= p.telefono || '—' %></td>
+            <td>
+              <% if (p.activo) { %>
+                <span class="etiqueta-estado estado-completada">Activo</span>
+              <% } else { %>
+                <span class="etiqueta-estado estado-anulada">Inactivo</span>
+              <% } %>
+            </td>
+            <td>
+              <div class="acciones">
+                <a href="/proveedores/<%= encodeURIComponent(p.nit) %>/productos" class="btn-rose btn-mini">Productos / Compras</a>
+                <a href="/proveedores/<%= encodeURIComponent(p.nit) %>/editar" class="btn-claro btn-mini">Editar</a>
+                <% if (p.activo) { %>
+                  <form action="/proveedores/<%= encodeURIComponent(p.nit) %>/desactivar" method="post" onsubmit="return confirm('¿Desactivar este proveedor?');">
+                    <button type="submit" class="btn-peligro btn-mini">Desactivar</button>
+                  </form>
+                <% } else { %>
+                  <form action="/proveedores/<%= encodeURIComponent(p.nit) %>/reactivar" method="post">
+                    <button type="submit" class="btn-neutro btn-mini">Reactivar</button>
+                  </form>
+                <% } %>
+              </div>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

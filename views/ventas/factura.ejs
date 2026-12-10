@@ -1,0 +1,82 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<div class="encabezado-seccion no-print">
+  <h2>Factura</h2>
+  <div style="display:flex;gap:8px;">
+    <button onclick="window.print()" class="btn-rose">Imprimir</button>
+    <a href="/ventas/nueva" class="btn-claro">Nueva venta</a>
+    <a href="/ventas" class="btn-neutro">Historial</a>
+  </div>
+</div>
+
+<div class="factura">
+  <div class="factura-cab">
+    <div>
+      <div class="empresa">Librería Rose</div>
+      <div style="color:#7A6A6E;font-size:13px;">Papelería y librería · Bolivia</div>
+    </div>
+    <div class="factura-numero">
+      <div style="font-size:18px;font-weight:700;color:#D97B93;"><%= numeroFactura %></div>
+      <div>Fecha: <%= formatearFecha(venta.fecha) %></div>
+      <% if (venta.estado === 'ANULADA') { %>
+        <div style="color:#D9534F;font-weight:700;margin-top:6px;">** VENTA ANULADA **</div>
+      <% } %>
+    </div>
+  </div>
+
+  <div class="factura-datos">
+    <div>
+      <strong>Cliente</strong>
+      <%= venta.cliente_nombres %> <%= venta.cliente_apellidos %>
+    </div>
+    <div>
+      <strong>CI / NIT</strong>
+      <%= venta.cliente_ci_nit %>
+    </div>
+    <div>
+      <strong>Atendido por</strong>
+      <%= venta.vendedor %>
+    </div>
+    <div>
+      <strong>Método de pago</strong>
+      <%= venta.metodo_pago %>
+    </div>
+  </div>
+
+  <div class="tabla-scroll">
+    <table class="tabla">
+      <thead>
+        <tr>
+          <th>Producto</th>
+          <th>Presentación</th>
+          <th class="num">Cantidad</th>
+          <th class="num">Precio</th>
+          <th class="num">Subtotal</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% venta.detalle.forEach(d => { %>
+          <tr>
+            <td><%= d.producto_nombre || d.nombre_id %></td>
+            <td><%= d.presentacion %></td>
+            <td class="num"><%= d.cantidad %></td>
+            <td class="num"><%= formatearMoneda(d.precio_unitario) %></td>
+            <td class="num"><%= formatearMoneda(d.subtotal) %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="factura-total">
+    Subtotal: <span style="font-weight:400;font-size:16px;"><%= formatearMoneda(venta.subtotal) %></span><br>
+    TOTAL: <%= formatearMoneda(venta.total) %>
+  </div>
+
+  <p style="text-align:center;color:#7A6A6E;font-size:12px;margin-top:24px;">
+    ¡Gracias por su compra! — Librería Rose
+  </p>
+</div>
+
+<%- include('../partials/footer') %>

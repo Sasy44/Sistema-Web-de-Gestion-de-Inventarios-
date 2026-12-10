@@ -1,0 +1,35 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<div class="encabezado-seccion">
+  <h2>Productos con bajo stock</h2>
+  <button onclick="window.print()" class="btn-rose no-print">Imprimir</button>
+</div>
+
+<div class="tarjeta">
+  <div class="tabla-scroll">
+    <table class="tabla">
+      <thead>
+        <tr><th>Producto</th><th>Categoría</th><th class="num">Stock actual</th><th class="num">Mínimo</th><th>Proveedor habitual</th></tr>
+      </thead>
+      <tbody>
+        <% if (!filas.length) { %>
+          <tr><td colspan="5" style="text-align:center;color:#7A6A6E;">Ningún producto está por debajo del stock mínimo.</td></tr>
+        <% } %>
+        <% filas.forEach(f => { %>
+          <tr>
+            <td><%= f.nombre %></td>
+            <td><%= f.categoria_nombre %></td>
+            <td class="num">
+              <span class="<%= f.stock_unidades === 0 ? 'stock-cero' : 'stock-bajo' %>"><%= formatearStock(f.stock_unidades, f.unidades_por_caja) %></span>
+            </td>
+            <td class="num"><%= f.stock_minimo %></td>
+            <td><%= f.proveedor_nombre || 'Propio' %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

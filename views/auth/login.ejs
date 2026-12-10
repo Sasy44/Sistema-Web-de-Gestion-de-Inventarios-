@@ -1,0 +1,33 @@
+<%- include('../partials/header') %>
+
+<div class="login-card">
+  <div class="logo">
+    <span class="brand-rose">Rose</span>
+    <p>Gestión de inventarios y ventas</p>
+  </div>
+
+  <% if (error) { %>
+    <div class="alert alert-danger"><%= error %></div>
+  <% } %>
+  <% if (exito) { %>
+    <div class="alert alert-success"><%= exito %></div>
+  <% } %>
+
+  <form action="/login" method="post" autocomplete="off">
+    <div class="campo" style="margin-bottom:14px;">
+      <label for="username">Usuario</label>
+      <input type="text" id="username" name="username" required autofocus>
+    </div>
+    <div class="campo" style="margin-bottom:20px;">
+      <label for="password">Contraseña</label>
+      <input type="password" id="password" name="password" required>
+    </div>
+    <button type="submit" class="btn-rose" style="width:100%;">Ingresar</button>
+  </form>
+
+  <p style="text-align:center;margin:18px 0 0;color:#7A6A6E;font-size:12px;">
+    Librería Rose &copy; <%= new Date().getFullYear() %>
+  </p>
+</div>
+
+<%- include('../partials/footer') %>

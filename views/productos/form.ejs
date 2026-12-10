@@ -1,0 +1,146 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<div class="encabezado-seccion">
+  <h2><%= producto ? 'Editar producto' : 'Nuevo producto' %></h2>
+  <a href="<%= volver %>" class="btn-neutro">Volver</a>
+</div>
+
+<div class="tarjeta">
+  <form action="<%= accion %>" method="post" class="form-grid">
+    <div class="campo">
+      <label>Nombre del producto *</label>
+      <input type="text" name="nombre" required maxlength="100" value="<%= producto ? producto.nombre : '' %>">
+    </div>
+    <div class="campo">
+      <label>Marca (selecciona una guardada)</label>
+      <select name="marca" id="selMarca">
+        <option value="">— Sin marca —</option>
+        <% marcas.forEach(m => { %>
+          <option value="<%= m %>" <%= producto && producto.marca === m ? 'selected' : '' %>><%= m %></option>
+        <% }) %>
+        <option value="__otra__">+ Registrar nueva marca…</option>
+      </select>
+    </div>
+    <div class="campo">
+      <label>Nueva marca (si elegiste "Registrar nueva")</label>
+      <input type="text" name="marca_nueva" maxlength="100" placeholder="Ej. Faber-Castell">
+    </div>
+    <div class="campo">
+      <label>Categoría * (selecciona una)</label>
+      <select name="categoria_id">
+        <option value="">— Seleccionar —</option>
+        <% categorias.forEach(c => { %>
+          <option value="<%= c.id %>" <%= producto && producto.categoria_id === c.id ? 'selected' : '' %>><%= c.nombre %></option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="campo">
+      <label>… o crear nueva categoría</label>
+      <input type="text" name="categoria_nueva" maxlength="60" placeholder="Ej. Marcadores">
+    </div>
+    <div class="campo">
+      <label>Stock mínimo</label>
+      <input type="number" name="stock_minimo" min="0" value="<%= producto ? producto.stock_minimo : 0 %>">
+    </div>
+
+    <% if (producto) { %>
+      <!-- Al editar solo se ajusta la configuración de caja; el stock cambia con compras/ventas. -->
+      <div class="campo">
+        <label>Unidades por caja (si se vende por caja)</label>
+        <input type="number" name="unidades_por_caja" id="inpUpc" min="1" value="<%= producto.unidades_por_caja || '' %>">
+      </div>
+    <% } else { %>
+      <!-- Al agregar: se elige la presentación del stock y se ingresan las cantidades correspondientes. -->
+      <div class="campo">
+        <label>Presentación del stock inicial *</label>
+        <select name="presentacion_stock" id="selPresentacion" required>
+          <option value="UNIDAD">UNIDAD (unidades sueltas)</option>
+          <option value="CAJA">CAJA (cajas completas)</option>
+        </select>
+      </div>
+      <div class="campo" id="grupoUnidad">
+        <label>Cantidad de stock (unidades) *</label>
+        <input type="number" name="stock_inicial" id="inpStockUnidad" min="0" value="0" required>
+      </div>
+      <div class="campo" id="grupoCaja" style="display:none;">
+        <label>Cantidad de cajas *</label>
+        <input type="number" name="stock_inicial" id="inpStockCaja" min="0" value="0" disabled>
+      </div>
+      <div class="campo" id="grupoUpc" style="display:none;">
+        <label>Unidades por caja *</label>
+        <input type="number" name="unidades_por_caja" id="inpUpc" min="1">
+      </div>
+      <div class="campo-full">
+        <small style="color:#7A6A6E;" id="ayudaStock">Si es por CAJA, el stock se calcula como cajas × unidades por caja.</small>
+      </div>
+    <% } %>
+    <div class="campo">
+      <label>Precio de compra (por unidad)</label>
+      <input type="number" step="0.01" min="0" name="precio_compra" value="<%= producto ? producto.precio_compra : '0.00' %>">
+    </div>
+    <div class="campo">
+      <label>Precio de venta por unidad *</label>
+      <input type="number" step="0.01" min="0" name="precio_venta" required value="<%= producto ? producto.precio_venta : '' %>">
+    </div>
+    <div class="campo">
+      <label>Precio de venta por caja (opcional)</label>
+      <input type="number" step="0.01" min="0" name="precio_venta_caja" value="<%= producto && producto.precio_venta_caja != null ? producto.precio_venta_caja : '' %>">
+    </div>
+    <div class="campo campo-full">
+      <label>Descripción</label>
+      <textarea name="descripcion" rows="3"><%= producto ? (producto.descripcion || '') : '' %></textarea>
+    </div>
+
+    <% if (producto) { %>
+      <div class="campo campo-full">
+        <small style="color:#7A6A6E;">El stock actual (<%= producto.stock_unidades %> unidades) solo cambia al registrar compras o ventas.</small>
+      </div>
+    <% } %>
+
+    <div class="campo-full" style="display:flex;gap:10px;justify-content:flex-end;">
+      <a href="<%= volver %>" class="btn-neutro">Cancelar</a>
+      <button type="submit" class="btn-rose">Guardar</button>
+    </div>
+  </form>
+</div>
+
+<script>
+  // Muestra el campo de nueva marca solo si se elige registrarla.
+  const selMarca = document.getElementById('selMarca');
+  const inpMarcaNueva = document.querySelector('input[name="marca_nueva"]');
+  selMarca.addEventListener('change', () => {
+    inpMarcaNueva.focus();
+  });
+
+  // Al AGREGAR: mostrar los campos según la presentación del stock elegida.
+  const selPresentacion = document.getElementById('selPresentacion');
+  if (selPresentacion) {
+    const grupoUnidad = document.getElementById('grupoUnidad');
+    const grupoCaja = document.getElementById('grupoCaja');
+    const grupoUpc = document.getElementById('grupoUpc');
+    const inpStockUnidad = document.getElementById('inpStockUnidad');
+    const inpStockCaja = document.getElementById('inpStockCaja');
+    const inpUpc = document.getElementById('inpUpc');
+    const ayuda = document.getElementById('ayudaStock');
+    const ajustar = () => {
+      const porCaja = selPresentacion.value === 'CAJA';
+      grupoUnidad.style.display = porCaja ? 'none' : '';
+      grupoCaja.style.display = porCaja ? '' : 'none';
+      grupoUpc.style.display = porCaja ? '' : 'none';
+      // Solo se envía el campo visible: los ocultos se deshabilitan.
+      inpStockUnidad.disabled = porCaja;
+      inpStockUnidad.required = !porCaja;
+      inpStockCaja.disabled = !porCaja;
+      inpStockCaja.required = porCaja;
+      inpUpc.required = porCaja;
+      ayuda.textContent = porCaja
+        ? 'Ingresaste por CAJA: el stock será cajas × unidades por caja.'
+        : 'Ingresaste por UNIDAD: se guardará la cantidad tal cual.';
+    };
+    selPresentacion.addEventListener('change', ajustar);
+    ajustar();
+  }
+</script>
+
+<%- include('../partials/footer') %>

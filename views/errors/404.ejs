@@ -1,0 +1,10 @@
+<%- include('../partials/header') %>
+<div style="display:flex;align-items:center;justify-content:center;min-height:100vh;padding:24px;">
+  <div class="tarjeta" style="max-width:520px;text-align:center;">
+    <h1 style="font-size:64px;margin:0;color:#D97B93;">404</h1>
+    <h2 style="font-size:20px;"><%= (typeof titulo !== 'undefined') ? titulo : 'Página no encontrada' %></h2>
+    <p style="color:#7A6A6E;"><%= (typeof mensaje !== 'undefined') ? mensaje : 'La página solicitada no existe.' %></p>
+    <a href="/dashboard" class="btn-rose">Volver al inicio</a>
+  </div>
+</div>
+<%- include('../partials/footer') %>

@@ -1,0 +1,42 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<div class="encabezado-seccion">
+  <h2><%= proveedor ? 'Editar proveedor' : 'Nuevo proveedor' %></h2>
+  <a href="/proveedores" class="btn-neutro">Volver</a>
+</div>
+
+<div class="tarjeta">
+  <form action="<%= accion %>" method="post" class="form-grid">
+    <div class="campo">
+      <label>NIT *</label>
+      <input type="text" name="nit" required maxlength="20" value="<%= proveedor ? proveedor.nit : '' %>" <%= proveedor ? 'readonly' : '' %>>
+    </div>
+    <div class="campo">
+      <label>Razón social *</label>
+      <input type="text" name="razon_social" required maxlength="120" value="<%= proveedor ? proveedor.razon_social : '' %>">
+    </div>
+    <div class="campo">
+      <label>Contacto</label>
+      <input type="text" name="contacto" maxlength="80" value="<%= proveedor ? (proveedor.contacto || '') : '' %>">
+    </div>
+    <div class="campo">
+      <label>Teléfono</label>
+      <input type="text" name="telefono" maxlength="20" value="<%= proveedor ? (proveedor.telefono || '') : '' %>">
+    </div>
+    <div class="campo">
+      <label>Correo electrónico</label>
+      <input type="email" name="email" maxlength="100" value="<%= proveedor ? (proveedor.email || '') : '' %>">
+    </div>
+    <div class="campo campo-full">
+      <label>Dirección</label>
+      <input type="text" name="direccion" maxlength="150" value="<%= proveedor ? (proveedor.direccion || '') : '' %>">
+    </div>
+    <div class="campo-full" style="display:flex;gap:10px;justify-content:flex-end;">
+      <a href="/proveedores" class="btn-neutro">Cancelar</a>
+      <button type="submit" class="btn-rose">Guardar</button>
+    </div>
+  </form>
+</div>
+
+<%- include('../partials/footer') %>

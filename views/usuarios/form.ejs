@@ -1,0 +1,58 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<div class="encabezado-seccion">
+  <h2><%= usuarioEditar ? 'Editar usuario' : 'Nuevo usuario' %></h2>
+  <a href="/usuarios" class="btn-neutro">Volver</a>
+</div>
+
+<div class="tarjeta">
+  <form action="<%= accion %>" method="post" class="form-grid">
+    <div class="campo">
+      <label>Rol *</label>
+      <select name="rol">
+        <% roles.forEach(r => { %>
+          <option value="<%= r %>" <%= usuarioEditar && usuarioEditar.rol === r ? 'selected' : '' %>><%= r %></option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="campo">
+      <label>CI *</label>
+      <input type="text" name="ci" required maxlength="20" value="<%= usuarioEditar ? usuarioEditar.ci : '' %>">
+    </div>
+    <div class="campo">
+      <label>Nombres *</label>
+      <input type="text" name="nombres" required maxlength="80" value="<%= usuarioEditar ? usuarioEditar.nombres : '' %>">
+    </div>
+    <div class="campo">
+      <label>Apellidos *</label>
+      <input type="text" name="apellidos" required maxlength="80" value="<%= usuarioEditar ? usuarioEditar.apellidos : '' %>">
+    </div>
+    <div class="campo">
+      <label>Teléfono</label>
+      <input type="text" name="telefono" maxlength="20" value="<%= usuarioEditar ? (usuarioEditar.telefono || '') : '' %>">
+    </div>
+    <div class="campo">
+      <label>Correo electrónico</label>
+      <input type="email" name="email" maxlength="100" value="<%= usuarioEditar ? (usuarioEditar.email || '') : '' %>">
+    </div>
+    <div class="campo">
+      <label>Nombre de usuario *</label>
+      <input type="text" name="username" required maxlength="40" value="<%= usuarioEditar ? usuarioEditar.username : '' %>">
+    </div>
+    <div class="campo">
+      <label>Contraseña <%= usuarioEditar ? '(dejar vacío para no cambiarla)' : '*' %></label>
+      <input type="password" name="password" minlength="6" <%= usuarioEditar ? '' : 'required' %> autocomplete="new-password">
+    </div>
+    <div class="campo campo-full">
+      <label>Dirección</label>
+      <input type="text" name="direccion" maxlength="150" value="<%= usuarioEditar ? (usuarioEditar.direccion || '') : '' %>">
+    </div>
+    <div class="campo-full" style="display:flex;gap:10px;justify-content:flex-end;">
+      <a href="/usuarios" class="btn-neutro">Cancelar</a>
+      <button type="submit" class="btn-rose">Guardar</button>
+    </div>
+  </form>
+</div>
+
+<%- include('../partials/footer') %>

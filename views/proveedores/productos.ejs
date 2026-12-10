@@ -1,0 +1,273 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<div class="encabezado-seccion">
+  <h2>Productos de <%= proveedor.razon_social %></h2>
+  <a href="/proveedores" class="btn-neutro">Volver a proveedores</a>
+</div>
+
+<div class="row g-3 mb-3">
+  <!-- Crear producto para este proveedor -->
+  <div class="col-12">
+    <div class="tarjeta" style="height:100%;">
+      <h3 style="font-size:16px;margin-top:0;">Crear producto</h3>
+      <form action="/proveedores/<%= encodeURIComponent(proveedor.nit) %>/productos" method="post" class="form-grid">
+        <div class="campo-full" id="avisoExistente" style="display:none;">
+          <div style="background:#FFF3F5;border:1px solid #E8A0B0;border-radius:9px;padding:10px 12px;color:#7A6A6E;">
+            Este producto ya existe para este proveedor. Solo indica la presentación y la cantidad a ingresar; el stock se sumará al registro existente.
+          </div>
+        </div>
+        <div class="campo">
+          <label>Nombre *</label>
+          <input type="text" name="nombre" id="inpNombreProducto" list="listaNombresProveedor" required maxlength="100"
+                 autocomplete="off" placeholder="Escribe uno nuevo o elige uno existente">
+          <datalist id="listaNombresProveedor">
+            <% [...new Set(productosProveedor.map(p => p.nombre))].forEach(n => { %>
+              <option value="<%= n %>"></option>
+            <% }) %>
+          </datalist>
+          <small style="color:#7A6A6E;">Escribe un nombre nuevo o selecciona uno ya existente en este proveedor (se sumará stock).</small>
+        </div>
+        <div class="campo">
+          <label>Marca (selecciona o registra)</label>
+          <select name="marca" id="selMarcaProducto">
+            <option value="">— Sin marca —</option>
+            <% marcas.forEach(m => { %>
+              <option value="<%= m %>"><%= m %></option>
+            <% }) %>
+            <option value="__otra__">+ Registrar nueva marca…</option>
+          </select>
+        </div>
+        <div class="campo">
+          <label>Nueva marca (opcional)</label>
+          <input type="text" name="marca_nueva" id="inpMarcaNuevaProducto" maxlength="100">
+        </div>
+        <div class="campo solo-nuevo">
+          <label>Categoría *</label>
+          <select name="categoria_id" required>
+            <option value="">— Seleccionar —</option>
+            <% categorias.forEach(c => { %>
+              <option value="<%= c.id %>"><%= c.nombre %></option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="campo">
+          <label>Presentación del stock inicial *</label>
+          <select name="presentacion_stock" id="selPresentacion2" required>
+            <option value="UNIDAD">UNIDAD (unidades sueltas)</option>
+            <option value="CAJA">CAJA (cajas completas)</option>
+          </select>
+        </div>
+        <div class="campo" id="grupoUnidad2">
+          <label>Cantidad de stock (unidades) *</label>
+          <input type="number" name="stock_inicial" id="inpStockUnidad2" min="0" value="0" required>
+        </div>
+        <div class="campo" id="grupoCaja2" style="display:none;">
+          <label>Cantidad de cajas *</label>
+          <input type="number" name="stock_inicial" id="inpStockCaja2" min="0" value="0" disabled>
+        </div>
+        <div class="campo" id="grupoUpc2" style="display:none;">
+          <label>Unidades por caja *</label>
+          <input type="number" name="unidades_por_caja" id="inpUpc2" min="1">
+        </div>
+        <div class="campo solo-nuevo">
+          <label>Precio venta unidad *</label>
+          <input type="number" step="0.01" min="0" name="precio_venta" required>
+        </div>
+        <div class="campo solo-nuevo">
+          <label>Precio venta caja</label>
+          <input type="number" step="0.01" min="0" name="precio_venta_caja">
+        </div>
+        <div class="campo solo-nuevo">
+          <label>Precio compra</label>
+          <input type="number" step="0.01" min="0" name="precio_compra">
+        </div>
+        <div class="campo solo-nuevo">
+          <label>Stock mínimo</label>
+          <input type="number" name="stock_minimo" min="0" value="0">
+        </div>
+        <div class="campo-full" style="display:flex;justify-content:flex-end;">
+          <button type="submit" class="btn-claro">Crear producto</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="tarjeta mb-3">
+  <div class="encabezado-seccion"><h2>Productos que compramos</h2></div>
+  <!-- Filtros de la lista de productos del proveedor -->
+  <form method="get" action="/proveedores/<%= encodeURIComponent(proveedor.nit) %>/productos" class="form-grid">
+    <div class="campo">
+      <label>Nombre del producto</label>
+      <input type="text" name="busqueda" value="<%= filtros.busqueda %>" placeholder="Buscar...">
+    </div>
+    <div class="campo">
+      <label>Categoría</label>
+      <select name="categoria">
+        <option value="">Todas</option>
+        <% categorias.forEach(c => { %>
+          <option value="<%= c.id %>" <%= String(filtros.categoria_id) === String(c.id) ? 'selected' : '' %>><%= c.nombre %></option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="campo">
+      <label>Marca</label>
+      <select name="marca">
+        <option value="">Todas</option>
+        <% marcas.forEach(m => { %>
+          <option value="<%= m %>" <%= filtros.marca === m ? 'selected' : '' %>><%= m %></option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="campo" style="justify-content:flex-end;flex-direction:row;gap:8px;">
+      <button type="submit" class="btn-rose">Filtrar</button>
+      <a href="/proveedores/<%= encodeURIComponent(proveedor.nit) %>/productos" class="btn-neutro">Limpiar</a>
+    </div>
+  </form>
+  <div class="tabla-scroll">
+    <table class="tabla">
+      <thead>
+        <tr><th>Producto</th><th>Marca</th><th>Categoría</th><th class="num">P. venta</th><th class="num">Stock</th><th>Estado</th><th>Acciones</th></tr>
+      </thead>
+      <tbody>
+        <% if (!productos.length) { %>
+          <tr><td colspan="7" style="text-align:center;color:#7A6A6E;">No se encontraron productos para este proveedor.</td></tr>
+        <% } %>
+        <% productos.forEach(p => { %>
+          <tr>
+            <td><a href="/productos/<%= encodeURIComponent(p.nombre_id) %>"><%= p.nombre %></a></td>
+            <td><%= p.marca || '—' %></td>
+            <td><%= p.categoria_nombre %></td>
+            <td class="num"><%= formatearMoneda(p.precio_venta) %></td>
+            <td class="num">
+              <span class="<%= p.stock_unidades <= p.stock_minimo ? (p.stock_unidades === 0 ? 'stock-cero' : 'stock-bajo') : 'stock-ok' %>">
+                <%= formatearStock(p.stock_unidades, p.unidades_por_caja) %>
+              </span>
+              <% if (p.unidades_por_caja) { %>
+                <br><small style="color:#7A6A6E;"><%= p.stock_unidades %> u. en total</small>
+              <% } %>
+            </td>
+            <td>
+              <% if (p.activo) { %>
+                <span class="etiqueta-estado estado-completada">Activo</span>
+              <% } else { %>
+                <span class="etiqueta-estado estado-anulada">Inactivo</span>
+              <% } %>
+            </td>
+            <td>
+              <div class="acciones">
+                <a href="/productos/<%= encodeURIComponent(p.nombre_id) %>/editar" class="btn-claro btn-mini">Editar</a>
+                <% if (p.activo) { %>
+                  <form action="/productos/<%= encodeURIComponent(p.nombre_id) %>/desactivar" method="post" onsubmit="return confirm('¿Desactivar este producto?');">
+                    <button type="submit" class="btn-peligro btn-mini">Desactivar</button>
+                  </form>
+                <% } else { %>
+                  <form action="/productos/<%= encodeURIComponent(p.nombre_id) %>/reactivar" method="post">
+                    <button type="submit" class="btn-neutro btn-mini">Reactivar</button>
+                  </form>
+                <% } %>
+              </div>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="tarjeta">
+  <div class="encabezado-seccion"><h2>Historial de compras al proveedor</h2></div>
+  <div class="tabla-scroll">
+    <table class="tabla">
+      <thead>
+        <tr><th>Fecha</th><th>Producto</th><th>Documento</th><th>Presentación</th><th class="num">Cantidad</th><th class="num">Unidades</th><th class="num">Subtotal</th><th>Registró</th></tr>
+      </thead>
+      <tbody>
+        <% if (!compras.length) { %>
+          <tr><td colspan="8" style="text-align:center;color:#7A6A6E;">Sin compras registradas.</td></tr>
+        <% } %>
+        <% compras.forEach(c => { %>
+          <tr>
+            <td><%= formatearFecha(c.fecha) %></td>
+            <td><%= c.producto_nombre || c.nombre_id %></td>
+            <td><%= c.nro_documento || '—' %></td>
+            <td><%= c.presentacion %></td>
+            <td class="num"><%= c.cantidad %></td>
+            <td class="num"><%= c.unidades_totales %></td>
+            <td class="num"><%= formatearMoneda(c.subtotal) %></td>
+            <td><%= c.usuario_nombre %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<script>
+  // Al crear el producto: mostrar los campos según la presentación del stock.
+  const selPresentacion2 = document.getElementById('selPresentacion2');
+  const grupoUnidad2 = document.getElementById('grupoUnidad2');
+  const grupoCaja2 = document.getElementById('grupoCaja2');
+  const grupoUpc2 = document.getElementById('grupoUpc2');
+  const inpStockUnidad2 = document.getElementById('inpStockUnidad2');
+  const inpStockCaja2 = document.getElementById('inpStockCaja2');
+  const inpUpc2 = document.getElementById('inpUpc2');
+  const ajustarPresentacion2 = () => {
+    const porCaja = selPresentacion2.value === 'CAJA';
+    grupoUnidad2.style.display = porCaja ? 'none' : '';
+    grupoCaja2.style.display = porCaja ? '' : 'none';
+    grupoUpc2.style.display = porCaja ? '' : 'none';
+    // Solo se envía el campo visible: los ocultos se deshabilitan.
+    inpStockUnidad2.disabled = porCaja;
+    inpStockUnidad2.required = !porCaja;
+    inpStockCaja2.disabled = !porCaja;
+    inpStockCaja2.required = porCaja;
+    inpUpc2.required = porCaja;
+  };
+  selPresentacion2.addEventListener('change', ajustarPresentacion2);
+  ajustarPresentacion2();
+
+  // ---------------------------------------------------------------------
+  // Producto existente: si el nombre + marca ya están en el stock del
+  // proveedor, se ocultan los campos que no hacen falta (categoría, precios
+  // y stock mínimo) y solo se pide la presentación y la cantidad a ingresar.
+  // ---------------------------------------------------------------------
+  const productosExistentes = <%- JSON.stringify(
+    productosProveedor.map(p => ({ nombre: p.nombre, marca: p.marca || '', upc: p.unidades_por_caja || null }))
+  ) %>;
+  const inpNombreProducto = document.getElementById('inpNombreProducto');
+  const selMarcaProducto = document.getElementById('selMarcaProducto');
+  const inpMarcaNuevaProducto = document.getElementById('inpMarcaNuevaProducto');
+  const avisoExistente = document.getElementById('avisoExistente');
+  const camposSoloNuevo = Array.from(document.querySelectorAll('.solo-nuevo'));
+  const normalizar = (valor) => String(valor || '').trim().toLowerCase();
+
+  const productoExistenteActual = () => {
+    const nombre = normalizar(inpNombreProducto.value);
+    if (!nombre) return null;
+    const marca = selMarcaProducto.value === '__otra__' ? inpMarcaNuevaProducto.value : selMarcaProducto.value;
+    const marcaNorm = normalizar(marca);
+    return productosExistentes.find(
+      p => normalizar(p.nombre) === nombre && normalizar(p.marca) === marcaNorm
+    ) || null;
+  };
+
+  const aplicarModoProducto = () => {
+    const existente = productoExistenteActual();
+    camposSoloNuevo.forEach(campo => {
+      campo.style.display = existente ? 'none' : '';
+      // Los campos ocultos se deshabilitan para que no se validen ni se envíen.
+      campo.querySelectorAll('input, select').forEach(el => { el.disabled = Boolean(existente); });
+    });
+    avisoExistente.style.display = existente ? '' : 'none';
+    if (existente && existente.upc) inpUpc2.value = existente.upc;
+  };
+
+  inpNombreProducto.addEventListener('input', aplicarModoProducto);
+  selMarcaProducto.addEventListener('change', aplicarModoProducto);
+  inpMarcaNuevaProducto.addEventListener('input', aplicarModoProducto);
+  aplicarModoProducto();
+</script>
+
+<%- include('../partials/footer') %>

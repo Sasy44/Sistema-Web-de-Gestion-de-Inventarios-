@@ -1,0 +1,52 @@
+<%
+  // Función auxiliar para marcar el enlace activo del menú lateral.
+  const activo = (prefijo) => rutaActual === prefijo || rutaActual.startsWith(prefijo + '/') ? 'activo' : '';
+%>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="brand">
+      <span class="brand-rose">Rose</span>
+      <small>Librería</small>
+    </div>
+    <nav class="menu">
+      <a href="/dashboard" class="<%= activo('/dashboard') %>">Dashboard</a>
+
+      <% if (usuario && usuario.rol === 'DUEÑO') { %>
+        <span class="menu-titulo">Inventario</span>
+        <a href="/proveedores" class="<%= activo('/proveedores') %>">Proveedores</a>
+      <% } %>
+
+      <span class="menu-titulo">Operaciones</span>
+      <a href="/ventas/nueva" class="<%= activo('/ventas/nueva') %>">Nueva venta</a>
+      <a href="/ventas" class="<%= rutaActual === '/ventas' ? 'activo' : '' %>">Historial de ventas</a>
+
+      <% if (usuario && usuario.rol === 'DUEÑO') { %>
+        <span class="menu-titulo">Administración</span>
+        <a href="/reportes/mas-vendidos" class="<%= activo('/reportes') %>">Reportes</a>
+        <a href="/usuarios" class="<%= activo('/usuarios') %>">Usuarios</a>
+      <% } %>
+    </nav>
+  </aside>
+
+  <div class="main-area">
+    <header class="topbar no-print">
+      <button class="btn-menu" id="btnMenu" aria-label="Menú">&#9776;</button>
+      <div class="topbar-title"><%= (typeof titulo !== 'undefined') ? titulo : '' %></div>
+      <div class="topbar-user">
+        <% if (usuario) { %>
+          <span class="rol-badge"><%= usuario.rol %></span>
+          <span class="d-none d-md-inline"><%= usuario.nombres %> <%= usuario.apellidos %></span>
+          <form action="/logout" method="post">
+            <button type="submit" class="btn-peligro btn-mini">Cerrar sesión</button>
+          </form>
+        <% } %>
+      </div>
+    </header>
+
+    <main class="contenido">
+      <% if (exito) { %>
+        <div class="alert alert-success"><%= exito %></div>
+      <% } %>
+      <% if (error) { %>
+        <div class="alert alert-danger"><%= error %></div>
+      <% } %>

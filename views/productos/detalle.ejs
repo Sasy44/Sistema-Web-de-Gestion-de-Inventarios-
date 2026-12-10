@@ -1,0 +1,73 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<div class="encabezado-seccion">
+  <h2><%= producto.nombre %></h2>
+  <div style="display:flex;gap:8px;">
+    <% if (usuario.rol === 'DUEÑO') { %>
+      <a href="/productos/<%= encodeURIComponent(producto.nombre_id) %>/editar" class="btn-claro">Editar</a>
+    <% } %>
+    <a href="/productos" class="btn-neutro">Volver</a>
+  </div>
+</div>
+
+<div class="grid-tarjetas">
+  <div class="tarjeta tarjeta-stat">
+    <div class="etiqueta">Stock actual</div>
+    <div class="valor"><%= producto.stock_unidades %> u.</div>
+    <div class="sub">
+      <% if (producto.unidades_por_caja) { %>
+        <%= Math.floor(producto.stock_unidades / producto.unidades_por_caja) %> caja(s) + <%= producto.stock_unidades % producto.unidades_por_caja %> u.
+      <% } else { %>Producto por unidad<% } %>
+    </div>
+  </div>
+  <div class="tarjeta tarjeta-stat">
+    <div class="etiqueta">Precio de venta</div>
+    <div class="valor"><%= formatearMoneda(producto.precio_venta) %></div>
+    <div class="sub">Compra: <%= formatearMoneda(producto.precio_compra) %></div>
+  </div>
+  <div class="tarjeta tarjeta-stat">
+    <div class="etiqueta">Categoría / Marca</div>
+    <div class="valor" style="font-size:18px;"><%= producto.categoria_nombre %></div>
+    <div class="sub"><%= producto.marca || 'Sin marca' %></div>
+  </div>
+  <div class="tarjeta tarjeta-stat">
+    <div class="etiqueta">Stock mínimo</div>
+    <div class="valor"><%= producto.stock_minimo %></div>
+    <div class="sub"><%= producto.activo ? 'Producto activo' : 'Producto inactivo' %></div>
+  </div>
+</div>
+
+<div class="tarjeta mb-3">
+  <h3 style="font-size:16px;margin-top:0;">Descripción</h3>
+  <p style="color:#7A6A6E;margin:0;"><%= producto.descripcion || 'Sin descripción.' %></p>
+</div>
+
+<div class="tarjeta">
+  <div class="encabezado-seccion"><h2>Historial de compras (ingresos)</h2></div>
+  <div class="tabla-scroll">
+    <table class="tabla">
+      <thead>
+        <tr><th>Fecha</th><th>Proveedor</th><th>Documento</th><th>Presentación</th><th class="num">Cantidad</th><th class="num">Unidades</th><th class="num">Costo</th></tr>
+      </thead>
+      <tbody>
+        <% if (!compras.length) { %>
+          <tr><td colspan="7" style="text-align:center;color:#7A6A6E;">Sin compras registradas.</td></tr>
+        <% } %>
+        <% compras.forEach(c => { %>
+          <tr>
+            <td><%= formatearFecha(c.fecha) %></td>
+            <td><%= c.proveedor_nombre %></td>
+            <td><%= c.nro_documento || '—' %></td>
+            <td><%= c.presentacion %></td>
+            <td class="num"><%= c.cantidad %></td>
+            <td class="num"><%= c.unidades_totales %></td>
+            <td class="num"><%= formatearMoneda(c.costo_unitario) %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

@@ -1,0 +1,51 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<div class="encabezado-seccion">
+  <h2>Usuarios</h2>
+  <a href="/usuarios/nuevo" class="btn-rose">+ Nuevo usuario</a>
+</div>
+
+<div class="tarjeta">
+  <div class="tabla-scroll">
+    <table class="tabla">
+      <thead>
+        <tr><th>Nombre</th><th>Rol</th><th>CI</th><th>Usuario</th><th>Correo</th><th>Estado</th><th>Acciones</th></tr>
+      </thead>
+      <tbody>
+        <% usuarios.forEach(u => { %>
+          <tr>
+            <td><%= u.nombres %> <%= u.apellidos %></td>
+            <td><span class="rol-badge"><%= u.rol %></span></td>
+            <td><%= u.ci %></td>
+            <td><%= u.username %></td>
+            <td><%= u.email || '—' %></td>
+            <td>
+              <% if (u.activo) { %>
+                <span class="etiqueta-estado estado-completada">Activo</span>
+              <% } else { %>
+                <span class="etiqueta-estado estado-anulada">Inactivo</span>
+              <% } %>
+            </td>
+            <td>
+              <div class="acciones">
+                <a href="/usuarios/<%= u.id %>/editar" class="btn-claro btn-mini">Editar</a>
+                <% if (u.activo) { %>
+                  <form action="/usuarios/<%= u.id %>/desactivar" method="post" onsubmit="return confirm('¿Desactivar este usuario?');">
+                    <button type="submit" class="btn-peligro btn-mini">Desactivar</button>
+                  </form>
+                <% } else { %>
+                  <form action="/usuarios/<%= u.id %>/reactivar" method="post">
+                    <button type="submit" class="btn-neutro btn-mini">Reactivar</button>
+                  </form>
+                <% } %>
+              </div>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

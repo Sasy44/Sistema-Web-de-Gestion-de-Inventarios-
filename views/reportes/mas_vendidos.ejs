@@ -1,0 +1,78 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<%
+  const meses = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+  const anioActual = new Date().getFullYear();
+%>
+
+<div class="encabezado-seccion">
+  <h2>Productos más vendidos</h2>
+  <button onclick="window.print()" class="btn-rose no-print">Imprimir</button>
+</div>
+
+<div class="tarjeta mb-3 no-print">
+  <form method="get" action="/reportes/mas-vendidos" class="form-grid">
+    <div class="campo">
+      <label>Producto</label>
+      <select name="producto">
+        <option value="">Todos</option>
+        <% productos.forEach(p => { %>
+          <option value="<%= p.nombre_id %>" <%= filtros.producto === p.nombre_id ? 'selected' : '' %>><%= p.nombre %><%= p.proveedor_nombre ? ' — ' + p.proveedor_nombre : '' %></option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="campo">
+      <label>Mes</label>
+      <select name="mes">
+        <option value="">Todos</option>
+        <% meses.forEach((m, i) => { %>
+          <option value="<%= i + 1 %>" <%= String(filtros.mes) === String(i + 1) ? 'selected' : '' %>><%= m %></option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="campo">
+      <label>Año</label>
+      <input type="number" name="anio" min="2000" max="2100" value="<%= filtros.anio %>" placeholder="<%= anioActual %>">
+    </div>
+    <div class="campo" style="justify-content:flex-end;flex-direction:row;gap:8px;">
+      <button type="submit" class="btn-rose">Filtrar</button>
+      <a href="/reportes/mas-vendidos" class="btn-neutro">Limpiar</a>
+    </div>
+  </form>
+</div>
+
+<div class="tarjeta">
+  <div class="tabla-scroll">
+    <table class="tabla">
+      <thead>
+        <tr><th>#</th><th>Producto</th><th class="num">Veces vendido</th><th class="num">Unidades</th><th class="num">Ingresos</th></tr>
+      </thead>
+      <tbody>
+        <% if (!filas.length) { %>
+          <tr><td colspan="5" style="text-align:center;color:#7A6A6E;">No hay ventas completadas con esos filtros.</td></tr>
+        <% } %>
+        <% filas.forEach((f, i) => { %>
+          <tr>
+            <td><%= i + 1 %></td>
+            <td><%= f.producto_nombre || f.nombre_id %></td>
+            <td class="num"><%= f.veces %></td>
+            <td class="num"><%= f.unidades %></td>
+            <td class="num"><%= formatearMoneda(f.ingresos) %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+      <% if (filas.length) { %>
+        <tfoot>
+          <tr>
+            <th colspan="3" style="text-align:right;">Totales</th>
+            <th class="num"><%= totalUnidades %></th>
+            <th class="num"><%= formatearMoneda(totalIngresos) %></th>
+          </tr>
+        </tfoot>
+      <% } %>
+    </table>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

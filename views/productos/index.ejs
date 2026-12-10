@@ -1,0 +1,138 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<div class="encabezado-seccion">
+  <h2>Catálogo de productos</h2>
+  <% if (usuario.rol === 'DUEÑO') { %>
+    <a href="/productos/nuevo" class="btn-rose">+ Nuevo producto</a>
+  <% } %>
+</div>
+
+<div class="tarjeta mb-3">
+  <form method="get" action="/productos" class="form-grid">
+    <div class="campo">
+      <label>Nombre o descripción</label>
+      <input type="text" name="busqueda" value="<%= filtros.busqueda %>" placeholder="Buscar...">
+    </div>
+    <div class="campo">
+      <label>Categoría</label>
+      <select name="categoria">
+        <option value="">Todas</option>
+        <% categorias.forEach(c => { %>
+          <option value="<%= c.id %>" <%= String(filtros.categoria_id) === String(c.id) ? 'selected' : '' %>><%= c.nombre %></option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="campo">
+      <label>Marca</label>
+      <select name="marca">
+        <option value="">Todas</option>
+        <% marcas.forEach(m => { %>
+          <option value="<%= m %>" <%= filtros.marca === m ? 'selected' : '' %>><%= m %></option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="campo">
+      <label>Proveedor habitual</label>
+      <select name="proveedor">
+        <option value="">Todos</option>
+        <% proveedores.forEach(p => { %>
+          <option value="<%= p.nit %>" <%= filtros.proveedor_nit === p.nit ? 'selected' : '' %>><%= p.razon_social %></option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="campo" style="justify-content:flex-end;flex-direction:row;gap:8px;">
+      <button type="submit" class="btn-rose">Filtrar</button>
+      <a href="/productos" class="btn-neutro">Limpiar</a>
+    </div>
+  </form>
+</div>
+
+<div class="tarjeta">
+  <div class="tabla-scroll">
+    <table class="tabla">
+      <thead>
+        <tr>
+          <th>Producto</th>
+          <th>Marca</th>
+          <th>Categoría</th>
+          <th>Proveedor</th>
+          <th class="num">P. venta</th>
+          <th class="num">P. caja</th>
+          <th class="num">Stock</th>
+          <th>Estado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (!filas.length) { %>
+          <tr><td colspan="9" style="text-align:center;color:#7A6A6E;">No se encontraron productos.</td></tr>
+        <% } %>
+        <% filas.forEach(p => { %>
+          <tr>
+            <td>
+              <a href="/productos/<%= encodeURIComponent(p.nombre_id) %>"><%= p.nombre %></a>
+            </td>
+            <td><%= p.marca || '—' %></td>
+            <td><%= p.categoria_nombre %></td>
+            <td><%= p.proveedor_nombre || 'Propio' %></td>
+            <td class="num"><%= formatearMoneda(p.precio_venta) %></td>
+            <td class="num"><%= p.precio_venta_caja != null ? formatearMoneda(p.precio_venta_caja) : '—' %></td>
+            <td class="num">
+              <% if (p.unidades_por_caja) {
+                   const cajas = Math.floor(p.stock_unidades / p.unidades_por_caja);
+                   const sueltas = p.stock_unidades % p.unidades_por_caja; %>
+                <span class="<%= p.stock_unidades <= p.stock_minimo ? 'stock-bajo' : 'stock-ok' %>">
+                  <%= cajas %> caja(s) + <%= sueltas %> u.
+                </span>
+                <br><small style="color:#7A6A6E;"><%= p.stock_unidades %> u. en total</small>
+              <% } else { %>
+                <span class="<%= p.stock_unidades <= p.stock_minimo ? (p.stock_unidades === 0 ? 'stock-cero' : 'stock-bajo') : 'stock-ok' %>">
+                  <%= p.stock_unidades %> u.
+                </span>
+              <% } %>
+            </td>
+            <td>
+              <% if (p.activo) { %>
+                <span class="etiqueta-estado estado-completada">Activo</span>
+              <% } else { %>
+                <span class="etiqueta-estado estado-anulada">Inactivo</span>
+              <% } %>
+            </td>
+            <td>
+              <div class="acciones">
+                <a href="/productos/<%= encodeURIComponent(p.nombre_id) %>" class="btn-claro btn-mini">Ver</a>
+                <% if (usuario.rol === 'DUEÑO') { %>
+                  <a href="/productos/<%= encodeURIComponent(p.nombre_id) %>/editar" class="btn-claro btn-mini">Editar</a>
+                  <% if (p.activo) { %>
+                    <form action="/productos/<%= encodeURIComponent(p.nombre_id) %>/desactivar" method="post" onsubmit="return confirm('¿Desactivar este producto?');">
+                      <button type="submit" class="btn-peligro btn-mini">Desactivar</button>
+                    </form>
+                  <% } else { %>
+                    <form action="/productos/<%= encodeURIComponent(p.nombre_id) %>/reactivar" method="post">
+                      <button type="submit" class="btn-neutro btn-mini">Reactivar</button>
+                    </form>
+                  <% } %>
+                <% } %>
+              </div>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+
+  <% if (totalPaginas > 1) { %>
+    <div class="paginacion">
+      <% for (let i = 1; i <= totalPaginas; i++) { %>
+        <% if (i === pagina) { %>
+          <span class="actual"><%= i %></span>
+        <% } else { %>
+          <a href="/productos?busqueda=<%= encodeURIComponent(filtros.busqueda) %>&categoria=<%= filtros.categoria_id %>&marca=<%= encodeURIComponent(filtros.marca) %>&proveedor=<%= filtros.proveedor_nit %>&pagina=<%= i %>"><%= i %></a>
+        <% } %>
+      <% } %>
+    </div>
+  <% } %>
+</div>
+
+<%- include('../partials/footer') %>

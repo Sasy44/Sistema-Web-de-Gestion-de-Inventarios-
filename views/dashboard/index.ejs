@@ -1,0 +1,160 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<div class="grid-tarjetas">
+  <div class="tarjeta tarjeta-stat">
+    <div class="etiqueta">Productos activos</div>
+    <div class="valor"><%= resumen.total_productos %></div>
+    <div class="sub"><%= resumen.total_unidades %> unidades en stock</div>
+  </div>
+  <div class="tarjeta tarjeta-stat">
+    <div class="etiqueta">Valor del inventario</div>
+    <div class="valor"><%= formatearMoneda(resumen.valor_inventario) %></div>
+    <div class="sub">Stock × precio de compra</div>
+  </div>
+  <div class="tarjeta tarjeta-stat">
+    <div class="etiqueta">Ventas de hoy</div>
+    <div class="valor"><%= resumen.ventas_hoy_cantidad %></div>
+    <div class="sub"><%= formatearMoneda(resumen.ventas_hoy_monto) %> recaudados</div>
+  </div>
+  <div class="tarjeta tarjeta-stat">
+    <div class="etiqueta">Ventas del mes</div>
+    <div class="valor"><%= resumen.ventas_mes_cantidad %></div>
+    <div class="sub"><%= formatearMoneda(resumen.ventas_mes_monto) %> recaudados</div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="tarjeta mb-3">
+      <div class="encabezado-seccion">
+        <h2>Ventas por día — <%= mesActual %></h2>
+      </div>
+      <canvas id="graficoVentas" height="110"></canvas>
+    </div>
+
+    <div class="tarjeta">
+      <div class="encabezado-seccion">
+        <h2>Top 5 productos más vendidos</h2>
+      </div>
+      <% if (topProductos.length) { %>
+        <div class="tabla-scroll">
+          <table class="tabla">
+            <thead>
+              <tr><th>Producto</th><th class="num">Unidades</th><th class="num">Ingresos</th></tr>
+            </thead>
+            <tbody>
+              <% topProductos.forEach(p => { %>
+                <tr>
+                  <td><%= p.producto_nombre || p.nombre_id %></td>
+                  <td class="num"><%= p.unidades %></td>
+                  <td class="num"><%= formatearMoneda(p.ingresos) %></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } else { %>
+        <p class="carrito-vacio">Aún no hay ventas registradas este periodo.</p>
+      <% } %>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="tarjeta mb-3">
+      <div class="encabezado-seccion">
+        <h2>Alertas de bajo stock</h2>
+      </div>
+      <% if (bajoStock.length) { %>
+        <div class="tabla-scroll">
+          <table class="tabla">
+            <thead>
+              <tr><th>Producto</th><th class="num">Stock</th><th class="num">Mín.</th></tr>
+            </thead>
+            <tbody>
+              <% bajoStock.forEach(p => { %>
+                <tr>
+                  <td><%= p.nombre %></td>
+                  <td class="num <%= p.stock_unidades === 0 ? 'stock-cero' : 'stock-bajo' %>"><%= formatearStock(p.stock_unidades, p.unidades_por_caja) %></td>
+                  <td class="num"><%= p.stock_minimo %></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } else { %>
+        <p class="carrito-vacio">Todo el inventario está por encima del mínimo.</p>
+      <% } %>
+    </div>
+
+    <div class="tarjeta">
+      <div class="encabezado-seccion">
+        <h2>Últimas ventas</h2>
+      </div>
+      <% if (ultimasVentas.length) { %>
+        <div class="tabla-scroll">
+          <table class="tabla">
+            <thead>
+              <tr><th>#</th><th>Cliente</th><th class="num">Total</th></tr>
+            </thead>
+            <tbody>
+              <% ultimasVentas.forEach(v => { %>
+                <tr>
+                  <td><a href="/ventas/<%= v.id %>/factura"><%= v.id %></a></td>
+                  <td><%= v.cliente %></td>
+                  <td class="num"><%= formatearMoneda(v.total) %></td>
+                </tr>
+              <% }) %>
+            </tbody>
+          </table>
+        </div>
+      <% } else { %>
+        <p class="carrito-vacio">Sin ventas registradas.</p>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<script>
+  const datosGrafico = <%- JSON.stringify(grafico) %>;
+  document.addEventListener('DOMContentLoaded', () => {
+    const ctx = document.getElementById('graficoVentas');
+    if (!ctx) return;
+    new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: datosGrafico.etiquetas,
+        datasets: [
+          {
+            label: 'Ventas (cantidad)',
+            data: datosGrafico.cantidades,
+            borderColor: '#D97B93',
+            backgroundColor: 'rgba(232,160,176,0.25)',
+            fill: true,
+            tension: 0.3,
+            yAxisID: 'y'
+          },
+          {
+            label: 'Monto (Bs)',
+            data: datosGrafico.montos,
+            borderColor: '#4CAF8E',
+            backgroundColor: 'rgba(76,175,142,0.15)',
+            fill: false,
+            tension: 0.3,
+            yAxisID: 'y1'
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        interaction: { mode: 'index', intersect: false },
+        scales: {
+          y: { position: 'left', beginAtZero: true, title: { display: true, text: 'Cantidad' } },
+          y1: { position: 'right', beginAtZero: true, grid: { drawOnChartArea: false }, title: { display: true, text: 'Bs' } }
+        }
+      }
+    });
+  });
+</script>
+
+<%- include('../partials/footer') %>

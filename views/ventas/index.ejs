@@ -1,0 +1,80 @@
+<%- include('../partials/header') %>
+<%- include('../partials/navbar') %>
+
+<div class="encabezado-seccion">
+  <h2>Historial de ventas</h2>
+  <a href="/ventas/nueva" class="btn-rose">+ Nueva venta</a>
+</div>
+
+<div class="tarjeta mb-3">
+  <form method="get" action="/ventas" class="form-grid">
+    <div class="campo">
+      <label>Desde</label>
+      <input type="date" name="desde" value="<%= filtros.desde %>">
+    </div>
+    <div class="campo">
+      <label>Hasta</label>
+      <input type="date" name="hasta" value="<%= filtros.hasta %>">
+    </div>
+    <div class="campo" style="justify-content:flex-end;flex-direction:row;gap:8px;">
+      <button type="submit" class="btn-rose">Filtrar</button>
+      <a href="/ventas" class="btn-neutro">Limpiar</a>
+    </div>
+  </form>
+</div>
+
+<div class="tarjeta">
+  <div class="tabla-scroll">
+    <table class="tabla">
+      <thead>
+        <tr><th>N°</th><th>Fecha</th><th>Cliente</th><th>CI/NIT</th><th>Pago</th><th>Estado</th><th class="num">Total</th><th>Acciones</th></tr>
+      </thead>
+      <tbody>
+        <% if (!filas.length) { %>
+          <tr><td colspan="8" style="text-align:center;color:#7A6A6E;">No hay ventas en el rango seleccionado.</td></tr>
+        <% } %>
+        <% filas.forEach(v => { %>
+          <tr>
+            <td>F-<%= String(v.id).padStart(8, '0') %></td>
+            <td><%= formatearFecha(v.fecha) %></td>
+            <td><%= v.cliente %></td>
+            <td><%= v.cliente_ci_nit %></td>
+            <td><%= v.metodo_pago %></td>
+            <td>
+              <% if (v.estado === 'COMPLETADA') { %>
+                <span class="etiqueta-estado estado-completada">Completada</span>
+              <% } else { %>
+                <span class="etiqueta-estado estado-anulada">Anulada</span>
+              <% } %>
+            </td>
+            <td class="num"><%= formatearMoneda(v.total) %></td>
+            <td>
+              <div class="acciones">
+                <a href="/ventas/<%= v.id %>/factura" class="btn-claro btn-mini">Factura</a>
+                <% if (v.estado === 'COMPLETADA') { %>
+                  <form action="/ventas/<%= v.id %>/anular" method="post" onsubmit="return confirm('¿Anular esta venta y devolver el stock?');">
+                    <button type="submit" class="btn-peligro btn-mini">Anular</button>
+                  </form>
+                <% } %>
+              </div>
+            </td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  </div>
+
+  <% if (totalPaginas > 1) { %>
+    <div class="paginacion">
+      <% for (let i = 1; i <= totalPaginas; i++) { %>
+        <% if (i === pagina) { %>
+          <span class="actual"><%= i %></span>
+        <% } else { %>
+          <a href="/ventas?desde=<%= filtros.desde %>&hasta=<%= filtros.hasta %>&pagina=<%= i %>"><%= i %></a>
+        <% } %>
+      <% } %>
+    </div>
+  <% } %>
+</div>
+
+<%- include('../partials/footer') %>
